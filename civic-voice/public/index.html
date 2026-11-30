@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jan Sunwai – Voice Complaint Register</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell has-bottom-nav">
+    <div id="appHeader"></div>
+
+    <main id="mainContent" class="main-content">
+      <section class="hero">
+        <h1 class="page-title">Voice Complaint Register</h1>
+        <p class="hero-subtitle">Aapki Awaaz, Sarkar Tak</p>
+      </section>
+
+      <section class="card mic-card">
+        <button id="homeMicBtn" class="mic-button" type="button" aria-label="Tap to speak your complaint">
+          <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+          </svg>
+        </button>
+        <p class="caption text-center">Tap to speak your complaint in any of the 12 Indian languages.</p>
+        <button id="typeBtn" class="btn btn-secondary" type="button">Type Your Complaint</button>
+      </section>
+
+      <a class="track-banner" href="/track.html">
+        <div>
+          <strong>Track your complaint anytime</strong>
+          <span>Check status with your reference number</span>
+        </div>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+        </svg>
+      </a>
+
+      <section class="trust-grid" aria-label="Portal highlights">
+        <div class="trust-tile">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E07A2F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+          </svg>
+          <span>12 Indian Languages</span>
+        </div>
+        <div class="trust-tile">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#138808" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <span>Secure &amp; Trusted</span>
+        </div>
+        <div class="trust-tile">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E07A2F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+          <span>Fast &amp; Easy</span>
+        </div>
+        <div class="trust-tile">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#138808" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>
+          </svg>
+          <span>Government Integrated</span>
+        </div>
+      </section>
+
+      <div id="appFooter"></div>
+    </main>
+
+    <div id="appBottomNav"></div>
+  </div>
+
+  <script type="module">
+    import { getSelectedLanguage, setSelectedLanguage } from '/js/app.js';
+    import { renderChrome, openLanguageSheet } from '/js/layout.js';
+
+    renderChrome({ activeNav: 'home' });
+
+    function goRecord(code) {
+      setSelectedLanguage(code);
+      window.location.href = `/record.html?lang=${encodeURIComponent(code)}`;
+    }
+
+    function goReview(code) {
+      setSelectedLanguage(code);
+      sessionStorage.removeItem('complaintTranscript');
+      sessionStorage.removeItem('complaintExtract');
+      window.location.href = `/review.html?lang=${encodeURIComponent(code)}`;
+    }
+
+    document.getElementById('homeMicBtn').addEventListener('click', () => {
+      const lang = getSelectedLanguage();
+      if (!lang) {
+        openLanguageSheet({ onSelect: goRecord });
+        return;
+      }
+      goRecord(lang);
+    });
+
+    document.getElementById('typeBtn').addEventListener('click', () => {
+      const lang = getSelectedLanguage();
+      if (!lang) {
+        openLanguageSheet({ onSelect: goReview });
+        return;
+      }
+      goReview(lang);
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('chooseLang') === '1') {
+      openLanguageSheet({ onSelect: goRecord });
+    }
+  </script>
+</body>
+</html>

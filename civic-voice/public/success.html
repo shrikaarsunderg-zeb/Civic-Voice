@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Complaint Registered – Jan Sunwai</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="appHeader"></div>
+
+    <main id="mainContent" class="main-content">
+      <section class="card text-center" style="overflow: hidden; padding-bottom: 0;">
+        <div style="padding-bottom: 16px;">
+          <div class="success-circle" aria-hidden="true">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path class="check-path" d="M5 13l4 4L19 7"/>
+            </svg>
+          </div>
+          <h1 class="section-title" style="font-size: 22px; margin-bottom: 4px;">Your Complaint Has Been Registered!</h1>
+          <p class="caption">Save this reference number to track progress.</p>
+
+          <div class="ref-pill">
+            <span id="refId" class="ref-id">-</span>
+            <button id="copyBtn" class="btn btn-navy btn-sm" type="button">Copy</button>
+          </div>
+
+          <table class="details-table">
+            <tbody>
+              <tr>
+                <th>Language</th>
+                <td id="detailLang">-</td>
+              </tr>
+              <tr>
+                <th>Date &amp; Time</th>
+                <td id="detailTime">-</td>
+              </tr>
+              <tr>
+                <th>Status</th>
+                <td><span id="detailStatus" class="badge badge-received">Received</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tricolour-strip" style="position: static; margin: 0 -16px;" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <a class="btn btn-navy" href="/track.html">Track Your Complaint</a>
+      <a class="btn btn-secondary" href="/index.html">Register Another Complaint</a>
+    </main>
+  </div>
+
+  <script type="module">
+    import { renderChrome } from '/js/layout.js';
+
+    renderChrome({ activeNav: 'home', showBottomNav: false });
+
+    const raw = sessionStorage.getItem('lastSubmission');
+    if (raw) {
+      try {
+        const info = JSON.parse(raw);
+        document.getElementById('refId').textContent = info.trackingId || '-';
+        document.getElementById('detailLang').textContent = info.language || '-';
+        document.getElementById('detailTime').textContent = info.createdAt || '-';
+        document.getElementById('detailStatus').textContent = info.status || 'Received';
+      } catch {
+        // ignore invalid storage
+      }
+    }
+
+    const copyBtn = document.getElementById('copyBtn');
+    copyBtn.addEventListener('click', async () => {
+      const id = document.getElementById('refId').textContent;
+      if (!id || id === '-') return;
+      try {
+        await navigator.clipboard.writeText(id);
+        copyBtn.textContent = 'Copied';
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy';
+        }, 2000);
+      } catch {
+        copyBtn.textContent = 'Failed';
+      }
+    });
+  </script>
+</body>
+</html>

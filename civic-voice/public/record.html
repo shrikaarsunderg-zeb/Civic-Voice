@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recording – Jan Sunwai</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="appHeader"></div>
+
+    <main id="mainContent" class="main-content">
+      <div class="top-bar">
+        <a class="icon-btn" href="/index.html" aria-label="Back to home">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+        </a>
+        <h1 class="section-title">Recording</h1>
+        <a class="icon-btn" href="/help.html" aria-label="Help">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>
+          </svg>
+        </a>
+      </div>
+
+      <div class="text-center">
+        <span class="chip">
+          <span id="speakingLabel">Speaking in: -</span>
+          <a class="inline-link" href="/index.html?chooseLang=1">Change</a>
+        </span>
+      </div>
+
+      <section id="odiaNotice" class="card stack-md hidden">
+        <p class="status-msg info">Voice input is not available for Odia yet. Please type your complaint.</p>
+        <a id="odiaTypeLink" class="btn btn-primary" href="/review.html">Type Your Complaint</a>
+      </section>
+
+      <section id="errorNotice" class="card stack-md hidden">
+        <p id="errorText" class="status-msg"></p>
+        <a id="errTypeLink" class="btn btn-primary" href="/review.html">Type Your Complaint</a>
+      </section>
+
+      <section id="recordingCard" class="card record-stage recording">
+        <div id="pulseWrapper" class="pulse-wrapper">
+          <div class="pulse-ring"></div>
+          <div class="pulse-ring"></div>
+          <div id="micCircle" class="record-circle">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+            </svg>
+          </div>
+          <div id="processingSpinner" class="spinner hidden" aria-hidden="true"></div>
+        </div>
+
+        <div id="waveform" class="waveform" aria-hidden="true"></div>
+
+        <div>
+          <h2 id="listenHeading" class="section-title">Listening...</h2>
+          <p id="listenSub" class="caption">Please speak clearly about your complaint</p>
+        </div>
+
+        <div class="timer-pill">
+          <span id="recDot" class="rec-dot" aria-hidden="true"></span>
+          <span id="timer">00:00:00</span>
+        </div>
+
+        <button id="stopBtn" class="btn btn-secondary" type="button">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="#E07A2F" aria-hidden="true">
+            <rect width="14" height="14" x="1" y="1" rx="2"/>
+          </svg>
+          <span>Stop</span>
+        </button>
+      </section>
+
+      <section class="card">
+        <span class="section-label">Live Transcript</span>
+        <p id="liveTranscriptText" class="caption">Your words will appear here</p>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { isValidLanguage, setSelectedLanguage, getLanguageLabel } from '/js/app.js';
+    import { renderChrome } from '/js/layout.js';
+    import { startRecording, stopRecording } from '/js/recorder.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const urlLang = params.get('lang');
+    const sessionLang = sessionStorage.getItem('complaintLanguage');
+    const chosenLang = isValidLanguage(urlLang) ? urlLang : (isValidLanguage(sessionLang) ? sessionLang : null);
+
+    if (!chosenLang) {
+      window.location.replace('/index.html?chooseLang=1');
+    } else {
+      setSelectedLanguage(chosenLang);
+    }
+
+    renderChrome({
+      activeNav: 'home',
+      showBottomNav: false,
+      onLanguageChange: (newCode) => {
+        window.location.href = `/record.html?lang=${encodeURIComponent(newCode)}`;
+      }
+    });
+
+    const speakingLabel = document.getElementById('speakingLabel');
+    const odiaNotice = document.getElementById('odiaNotice');
+    const odiaTypeLink = document.getElementById('odiaTypeLink');
+    const errorNotice = document.getElementById('errorNotice');
+    const errorText = document.getElementById('errorText');
+    const errTypeLink = document.getElementById('errTypeLink');
+    const recordingCard = document.getElementById('recordingCard');
+    const pulseWrapper = document.getElementById('pulseWrapper');
+    const micCircle = document.getElementById('micCircle');
+    const processingSpinner = document.getElementById('processingSpinner');
+    const waveform = document.getElementById('waveform');
+    const listenHeading = document.getElementById('listenHeading');
+    const listenSub = document.getElementById('listenSub');
+    const recDot = document.getElementById('recDot');
+    const timerEl = document.getElementById('timer');
+    const stopBtn = document.getElementById('stopBtn');
+    const liveText = document.getElementById('liveTranscriptText');
+
+    for (let i = 0; i < 24; i += 1) {
+      waveform.appendChild(document.createElement('span'));
+    }
+    const waveBars = Array.from(waveform.children);
+
+    if (chosenLang) {
+      speakingLabel.textContent = `Speaking in: ${getLanguageLabel(chosenLang)}`;
+      odiaTypeLink.href = `/review.html?lang=${encodeURIComponent(chosenLang)}`;
+      errTypeLink.href = `/review.html?lang=${encodeURIComponent(chosenLang)}`;
+    }
+
+    let timerHandle = null;
+    let seconds = 0;
+
+    function formatTime(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function resetWaveform() {
+      pulseWrapper.style.setProperty('--audio-scale', '1');
+      waveBars.forEach((bar) => {
+        bar.style.height = '6px';
+      });
+    }
+
+    function updateAudioVisuals(level, freqData) {
+      const scale = 1 + level * 0.14;
+      pulseWrapper.style.setProperty('--audio-scale', scale.toFixed(3));
+      waveBars.forEach((bar, idx) => {
+        const bin = freqData[idx % freqData.length] || 0;
+        const h = Math.max(6, Math.round(6 + (bin / 255) * 28));
+        bar.style.height = `${h}px`;
+      });
+    }
+
+    function showError(msg) {
+      clearInterval(timerHandle);
+      resetWaveform();
+      recordingCard.classList.add('hidden');
+      errorText.textContent = msg;
+      errorNotice.classList.remove('hidden');
+    }
+
+    async function begin() {
+      if (!chosenLang) return;
+      if (chosenLang === 'or-IN') {
+        recordingCard.classList.add('hidden');
+        odiaNotice.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        await startRecording(updateAudioVisuals);
+        seconds = 0;
+        timerEl.textContent = '00:00:00';
+        timerHandle = setInterval(() => {
+          seconds += 1;
+          timerEl.textContent = formatTime(seconds);
+        }, 1000);
+      } catch {
+        showError('Microphone access was denied or is unavailable. Please type your complaint instead.');
+      }
+    }
+
+    stopBtn.addEventListener('click', async () => {
+      stopBtn.disabled = true;
+      clearInterval(timerHandle);
+      recordingCard.classList.remove('recording');
+      resetWaveform();
+      recDot.classList.add('hidden');
+      micCircle.classList.add('hidden');
+      processingSpinner.classList.remove('hidden');
+      listenHeading.textContent = 'Processing your complaint...';
+      listenSub.textContent = 'Converting speech to text';
+
+      try {
+        const { blob, mimeType } = await stopRecording();
+        const res = await fetch(`/api/transcribe?language=${encodeURIComponent(chosenLang)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': mimeType },
+          body: blob
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Transcription failed');
+        }
+
+        liveText.classList.remove('caption');
+        liveText.textContent = data.transcript;
+
+        sessionStorage.setItem('complaintTranscript', data.transcript);
+        sessionStorage.setItem('complaintLanguage', chosenLang);
+        sessionStorage.removeItem('complaintExtract');
+
+        setTimeout(() => {
+          window.location.href = `/review.html?lang=${encodeURIComponent(chosenLang)}`;
+        }, 500);
+      } catch (err) {
+        showError(err.message || 'Could not process audio. Please type your complaint instead.');
+      }
+    });
+
+    begin();
+  </script>
+</body>
+</html>

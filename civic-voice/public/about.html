@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About – Jan Sunwai</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell has-bottom-nav">
+    <div id="appHeader"></div>
+
+    <main id="mainContent" class="main-content">
+      <h1 class="page-title">About Jan Sunwai</h1>
+
+      <section class="card">
+        <p>
+          Jan Sunwai (Voice Complaint Register) is a citizen grievance prototype designed to let anyone report civic issues in their own Indian language, review a formal English draft, and track resolution progress.
+        </p>
+      </section>
+
+      <div class="stack-sm">
+        <section class="card">
+          <span class="section-label">Step 1</span>
+          <h2 class="section-title">Speak</h2>
+          <p class="caption">Choose your language and speak naturally about the issue in your neighbourhood.</p>
+        </section>
+
+        <section class="card">
+          <span class="section-label">Step 2</span>
+          <h2 class="section-title">Review</h2>
+          <p class="caption">Verify your words, generate a formal English complaint, add any missing details, and submit.</p>
+        </section>
+
+        <section class="card">
+          <span class="section-label">Step 3</span>
+          <h2 class="section-title">Track</h2>
+          <p class="caption">Use your reference number anytime to check status on the citizen portal.</p>
+        </section>
+      </div>
+
+      <section class="card">
+        <span class="section-label">Supported Languages</span>
+        <div id="langChips" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
+      </section>
+
+      <div id="appFooter"></div>
+    </main>
+
+    <div id="appBottomNav"></div>
+  </div>
+
+  <script type="module">
+    import { LANGUAGES } from '/js/app.js';
+    import { renderChrome } from '/js/layout.js';
+
+    renderChrome({ activeNav: 'about' });
+
+    const container = document.getElementById('langChips');
+    LANGUAGES.forEach((lang) => {
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.textContent = lang.typingOnly
+        ? `${lang.native} ${lang.english} (Typing only)`
+        : `${lang.native} ${lang.english}`;
+      container.appendChild(chip);
+    });
+  </script>
+</body>
+</html>
