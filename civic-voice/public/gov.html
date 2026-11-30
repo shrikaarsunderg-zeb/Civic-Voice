@@ -22,7 +22,29 @@
       </div>
       <div style="display:flex; align-items:center; gap:10px;">
         <span id="refreshNote" class="chip" style="font-size:12px;">Auto-refresh: 10s</span>
+        <button id="clearBtn" class="btn btn-sm" style="background:#FEF3F2;color:var(--danger);border:1.5px solid #FECDCA;min-height:38px;" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          Clear All
+        </button>
         <a class="btn btn-outline btn-sm" href="/index.html">Citizen App</a>
+      </div>
+    </div>
+
+    <!-- Confirm clear modal -->
+    <div id="clearModal" style="display:none; position:fixed; inset:0; z-index:200; background:rgba(0,0,0,.45); align-items:center; justify-content:center;">
+      <div style="background:#fff; border-radius:18px; padding:28px 24px; max-width:320px; width:90%; box-shadow:0 8px 32px rgba(0,0,0,.18); text-align:center;">
+        <div style="width:52px;height:52px;border-radius:50%;background:#FEF3F2;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+        </div>
+        <h2 style="font-size:17px;font-weight:800;color:var(--navy);margin-bottom:8px;">Clear All Complaints?</h2>
+        <p style="font-size:14px;color:var(--muted);margin-bottom:20px;line-height:1.5;">This will permanently delete all complaints and reset the counter. This action cannot be undone.</p>
+        <div style="display:flex;gap:10px;">
+          <button id="cancelClear" class="btn btn-outline" style="flex:1;min-height:44px;font-size:15px;">Cancel</button>
+          <button id="confirmClear" class="btn" style="flex:1;min-height:44px;font-size:15px;background:var(--danger);color:#fff;border-color:var(--danger);">
+            <span id="clearSpinner" class="btn-spinner hidden" aria-hidden="true"></span>
+            <span id="clearLabel">Clear All</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -139,6 +161,41 @@ async function load() {
 
 load();
 setInterval(load, 10000);
+
+// --- Clear All ---
+const clearBtn     = document.getElementById('clearBtn');
+const clearModal   = document.getElementById('clearModal');
+const cancelClear  = document.getElementById('cancelClear');
+const confirmClear = document.getElementById('confirmClear');
+const clearSpinner = document.getElementById('clearSpinner');
+const clearLabel   = document.getElementById('clearLabel');
+
+clearBtn.addEventListener('click', () => {
+  clearModal.style.display = 'flex';
+});
+cancelClear.addEventListener('click', () => {
+  clearModal.style.display = 'none';
+});
+clearModal.addEventListener('click', e => {
+  if (e.target === clearModal) clearModal.style.display = 'none';
+});
+confirmClear.addEventListener('click', async () => {
+  confirmClear.disabled = true;
+  clearSpinner.classList.remove('hidden');
+  clearLabel.textContent = 'Clearing…';
+  try {
+    const res = await fetch('/api/complaints', { method: 'DELETE' });
+    if (!res.ok) throw new Error('Failed');
+    clearModal.style.display = 'none';
+    await load();
+  } catch {
+    clearLabel.textContent = 'Error – retry';
+  } finally {
+    confirmClear.disabled = false;
+    clearSpinner.classList.add('hidden');
+    clearLabel.textContent = 'Clear All';
+  }
+});
 </script>
 </body>
 </html>
