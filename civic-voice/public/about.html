@@ -1,70 +1,91 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>About – Jan Sunwai</title>
-  <link rel="stylesheet" href="/styles.css" />
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>About – Civic Voice</title>
+  <link rel="stylesheet" href="/styles.css"/>
 </head>
 <body>
-  <div class="app-shell has-bottom-nav">
-    <div id="appHeader"></div>
+<div class="app-shell has-bottom-nav">
+  <div id="appHeader"></div>
 
-    <main id="mainContent" class="main-content">
-      <h1 class="page-title">About Jan Sunwai</h1>
+  <main id="mainContent" class="main-content">
 
-      <section class="card">
-        <p>
-          Jan Sunwai (Voice Complaint Register) is a citizen grievance prototype designed to let anyone report civic issues in their own Indian language, review a formal English draft, and track resolution progress.
-        </p>
-      </section>
-
-      <div class="stack-sm">
-        <section class="card">
-          <span class="section-label">Step 1</span>
-          <h2 class="section-title">Speak</h2>
-          <p class="caption">Choose your language and speak naturally about the issue in your neighbourhood.</p>
-        </section>
-
-        <section class="card">
-          <span class="section-label">Step 2</span>
-          <h2 class="section-title">Review</h2>
-          <p class="caption">Verify your words, generate a formal English complaint, add any missing details, and submit.</p>
-        </section>
-
-        <section class="card">
-          <span class="section-label">Step 3</span>
-          <h2 class="section-title">Track</h2>
-          <p class="caption">Use your reference number anytime to check status on the citizen portal.</p>
-        </section>
+    <!-- Brand hero -->
+    <div class="card tc" style="background: linear-gradient(135deg, var(--saffron-soft) 0%, var(--green-soft) 100%); border:none;">
+      <div class="cv-logo" style="margin:0 auto 10px; width:52px; height:52px; border-radius:14px;">
+        <svg width="28" height="28" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M10 3a2 2 0 0 0-2 2v5a2 2 0 0 0 4 0V5a2 2 0 0 0-2-2Z" fill="white"/>
+          <path d="M6.5 9.5a3.5 3.5 0 0 0 7 0" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="10" y1="13" x2="10" y2="16" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="7.5" y1="16" x2="12.5" y2="16" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
       </div>
+      <h1 style="font-size:24px; font-weight:900; color:var(--navy);">Civic Voice</h1>
+      <p style="font-size:14px; color:var(--navy); margin:4px 0 2px; font-style:italic;">A Smarter, Voice-First Citizen Service</p>
+      <p style="font-size:18px; font-weight:700; color:var(--saffron); margin-top:6px;">Speak. Register. Track.</p>
+    </div>
 
-      <section class="card">
-        <span class="section-label">Supported Languages</span>
-        <div id="langChips" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
-      </section>
+    <!-- What is Civic Voice -->
+    <section class="card">
+      <span class="section-label">What is Civic Voice?</span>
+      <p style="font-size:15px; color:var(--navy); line-height:1.6;">
+        Civic Voice lets anyone report a local civic issue in their own language — by speaking or typing — and converts it into a formal English complaint. No forms to fill, no queues to stand in.
+      </p>
+    </section>
 
-      <div id="appFooter"></div>
-    </main>
+    <!-- 3 steps -->
+    <div class="stack">
+      <div class="card row-sb" style="gap:14px;">
+        <div style="width:40px;height:40px;border-radius:12px;background:var(--saffron-soft);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:var(--saffron);flex-shrink:0;">1</div>
+        <div>
+          <strong style="display:block;font-size:16px;color:var(--navy);">Speak</strong>
+          <span class="caption" style="color:var(--muted);">Tap the mic and describe your issue in any of the 12 supported Indian languages.</span>
+        </div>
+      </div>
+      <div class="card row-sb" style="gap:14px;">
+        <div style="width:40px;height:40px;border-radius:12px;background:var(--saffron-soft);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:var(--saffron);flex-shrink:0;">2</div>
+        <div>
+          <strong style="display:block;font-size:16px;color:var(--navy);">Review</strong>
+          <span class="caption" style="color:var(--muted);">Check the AI-generated English complaint, fill in missing details, and submit.</span>
+        </div>
+      </div>
+      <div class="card row-sb" style="gap:14px;">
+        <div style="width:40px;height:40px;border-radius:12px;background:var(--green-soft);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:var(--green);flex-shrink:0;">3</div>
+        <div>
+          <strong style="display:block;font-size:16px;color:var(--navy);">Track</strong>
+          <span class="caption" style="color:var(--muted);">Use your reference number (VC-2026-XXXXXX) to follow the status anytime.</span>
+        </div>
+      </div>
+    </div>
 
-    <div id="appBottomNav"></div>
-  </div>
+    <!-- Language chips -->
+    <section class="card">
+      <span class="section-label">12 Supported Languages</span>
+      <div id="langChips" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+    </section>
 
-  <script type="module">
-    import { LANGUAGES } from '/js/app.js';
-    import { renderChrome } from '/js/layout.js';
+    <div id="appFooter"></div>
+  </main>
 
-    renderChrome({ activeNav: 'about' });
+  <div id="appBottomNav"></div>
+</div>
 
-    const container = document.getElementById('langChips');
-    LANGUAGES.forEach((lang) => {
-      const chip = document.createElement('span');
-      chip.className = 'chip';
-      chip.textContent = lang.typingOnly
-        ? `${lang.native} ${lang.english} (Typing only)`
-        : `${lang.native} ${lang.english}`;
-      container.appendChild(chip);
-    });
-  </script>
+<script type="module">
+import { LANGUAGES } from '/js/app.js';
+import { renderChrome } from '/js/layout.js';
+renderChrome({ activeNav: 'about' });
+
+const container = document.getElementById('langChips');
+LANGUAGES.forEach(lang => {
+  const chip = document.createElement('span');
+  chip.className = 'chip';
+  chip.textContent = lang.typingOnly
+    ? `${lang.native} ${lang.english} (Typing only)`
+    : `${lang.native} ${lang.english}`;
+  container.appendChild(chip);
+});
+</script>
 </body>
 </html>

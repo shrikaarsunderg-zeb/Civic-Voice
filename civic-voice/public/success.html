@@ -1,90 +1,110 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Complaint Registered – Jan Sunwai</title>
-  <link rel="stylesheet" href="/styles.css" />
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Registered – Civic Voice</title>
+  <link rel="stylesheet" href="/styles.css"/>
+  <style>
+    .skyline path { fill: none; stroke: var(--saffron); stroke-width: 1.5; opacity: .35; }
+  </style>
 </head>
 <body>
-  <div class="app-shell">
-    <div id="appHeader"></div>
+<div class="app-shell">
+  <div id="appHeader"></div>
 
-    <main id="mainContent" class="main-content">
-      <section class="card text-center" style="overflow: hidden; padding-bottom: 0;">
-        <div style="padding-bottom: 16px;">
-          <div class="success-circle" aria-hidden="true">
-            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-              <path class="check-path" d="M5 13l4 4L19 7"/>
-            </svg>
-          </div>
-          <h1 class="section-title" style="font-size: 22px; margin-bottom: 4px;">Your Complaint Has Been Registered!</h1>
-          <p class="caption">Save this reference number to track progress.</p>
+  <main id="mainContent" class="main-content tc">
 
-          <div class="ref-pill">
-            <span id="refId" class="ref-id">-</span>
-            <button id="copyBtn" class="btn btn-navy btn-sm" type="button">Copy</button>
-          </div>
+    <!-- Success aura + circle -->
+    <div class="success-aura">
+      <div class="success-rays" aria-hidden="true"></div>
+      <div class="success-circle">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="check-path" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+    </div>
 
-          <table class="details-table">
-            <tbody>
-              <tr>
-                <th>Language</th>
-                <td id="detailLang">-</td>
-              </tr>
-              <tr>
-                <th>Date &amp; Time</th>
-                <td id="detailTime">-</td>
-              </tr>
-              <tr>
-                <th>Status</th>
-                <td><span id="detailStatus" class="badge badge-received">Received</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="tricolour-strip" style="position: static; margin: 0 -16px;" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </div>
-      </section>
+    <h1 style="font-size:22px; font-weight:800; color:var(--navy); line-height:1.3;">
+      Your Complaint Has Been Registered!
+    </h1>
 
-      <a class="btn btn-navy" href="/track.html">Track Your Complaint</a>
-      <a class="btn btn-secondary" href="/index.html">Register Another Complaint</a>
-    </main>
-  </div>
+    <!-- Reference number -->
+    <div>
+      <p class="ref-label tc">Reference Number</p>
+      <div class="ref-pill">
+        <span id="refId" class="ref-id">–</span>
+        <button id="copyBtn" class="btn btn-navy btn-sm" type="button">Copy</button>
+      </div>
+      <p class="caption tc" style="margin-top:10px; color:var(--muted);">You can track the status of your complaint anytime.</p>
+    </div>
 
-  <script type="module">
-    import { renderChrome } from '/js/layout.js';
+    <!-- Buttons -->
+    <a class="btn btn-navy" href="/track.html">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      Track Your Complaint
+    </a>
+    <a class="btn btn-outline" href="/index.html">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+      Register Another Complaint
+    </a>
 
-    renderChrome({ activeNav: 'home', showBottomNav: false });
+    <!-- Complaint details card -->
+    <div class="card" style="text-align:left;">
+      <span class="section-label">Complaint Details</span>
+      <table class="detail-table">
+        <tbody>
+          <tr><th>Language</th><td id="dLang">–</td></tr>
+          <tr><th>Date &amp; Time</th><td id="dTime">–</td></tr>
+          <tr><th>Status</th><td><span class="badge badge-green" id="dStatus">Received</span></td></tr>
+        </tbody>
+      </table>
+    </div>
 
-    const raw = sessionStorage.getItem('lastSubmission');
-    if (raw) {
-      try {
-        const info = JSON.parse(raw);
-        document.getElementById('refId').textContent = info.trackingId || '-';
-        document.getElementById('detailLang').textContent = info.language || '-';
-        document.getElementById('detailTime').textContent = info.createdAt || '-';
-        document.getElementById('detailStatus').textContent = info.status || 'Received';
-      } catch {
-        // ignore invalid storage
-      }
-    }
+    <!-- Decorative footer strip -->
+    <div class="success-footer-strip">
+      <!-- Simple skyline SVG -->
+      <svg width="260" height="40" viewBox="0 0 260 40" class="skyline" aria-hidden="true">
+        <path d="M0 40 L0 28 L10 28 L10 20 L20 20 L20 28 L30 28 L30 15 L40 15 L40 28
+                 L50 28 L50 22 L56 22 L56 10 L62 10 L62 22 L68 22 L68 28
+                 L80 28 L80 18 L90 18 L90 28 L100 28 L100 24 L108 24 L108 12 L116 12 L116 24 L124 24 L124 28
+                 L136 28 L136 20 L146 20 L146 28 L156 28 L156 16 L162 16 L162 10 L168 10 L168 16 L174 16 L174 28
+                 L186 28 L186 22 L196 22 L196 28 L206 28 L206 18 L216 18 L216 28
+                 L226 28 L226 24 L234 24 L234 14 L240 14 L240 24 L248 24 L248 28
+                 L260 28 L260 40 Z"/>
+      </svg>
+      <div class="tricolour-wave w-full"><span></span><span></span><span></span></div>
+      <p style="font-size:11px; color:var(--muted);">Civic Voice – A Smarter, Voice-First Citizen Service</p>
+    </div>
 
-    const copyBtn = document.getElementById('copyBtn');
-    copyBtn.addEventListener('click', async () => {
-      const id = document.getElementById('refId').textContent;
-      if (!id || id === '-') return;
-      try {
-        await navigator.clipboard.writeText(id);
-        copyBtn.textContent = 'Copied';
-        setTimeout(() => {
-          copyBtn.textContent = 'Copy';
-        }, 2000);
-      } catch {
-        copyBtn.textContent = 'Failed';
-      }
-    });
-  </script>
+  </main>
+</div>
+
+<script type="module">
+import { renderChrome } from '/js/layout.js';
+renderChrome({ showBottomNav: false });
+
+const raw = sessionStorage.getItem('lastSubmission');
+if (raw) {
+  try {
+    const info = JSON.parse(raw);
+    document.getElementById('refId').textContent   = info.trackingId || '–';
+    document.getElementById('dLang').textContent   = info.language   || '–';
+    document.getElementById('dTime').textContent   = info.createdAt  || '–';
+    document.getElementById('dStatus').textContent = info.status     || 'Received';
+  } catch {}
+}
+
+document.getElementById('copyBtn').addEventListener('click', async () => {
+  const id = document.getElementById('refId').textContent;
+  if (!id || id === '–') return;
+  const btn = document.getElementById('copyBtn');
+  try {
+    await navigator.clipboard.writeText(id);
+    btn.textContent = 'Copied';
+    setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+  } catch { btn.textContent = 'Failed'; }
+});
+</script>
 </body>
 </html>

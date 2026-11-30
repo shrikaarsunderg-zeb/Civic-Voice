@@ -113,7 +113,7 @@ export const createComplaintHandler = async (req, res, next) => {
     const result = await withStoreLock(async () => {
       const store = await readStore();
       store.counter += 1;
-      const trackingId = `CMP-2026-${String(store.counter).padStart(6, '0')}`;
+      const trackingId = `VC-2026-${String(store.counter).padStart(6, '0')}`;
       const record = {
         trackingId,
         status: 'received',
@@ -143,5 +143,18 @@ export const createComplaintHandler = async (req, res, next) => {
 };
 
 router.post('/', createComplaintHandler);
+
+// DELETE /api/complaints  – clear all complaints (demo only)
+router.delete('/', async (_req, res, next) => {
+  try {
+    await withStoreLock(async () => {
+      await fs.mkdir(path.dirname(DATA_FILE), { recursive: true });
+      await fs.writeFile(DATA_FILE, JSON.stringify({ counter: 0, complaints: [] }, null, 2), 'utf8');
+    });
+    return res.json({ message: 'All complaints cleared.' });
+  } catch (err) {
+    return next(err);
+  }
+});
 
 export default router;

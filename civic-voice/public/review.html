@@ -1,294 +1,238 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Review Complaint – Jan Sunwai</title>
-  <link rel="stylesheet" href="/styles.css" />
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Review Complaint – Civic Voice</title>
+  <link rel="stylesheet" href="/styles.css"/>
 </head>
 <body>
-  <div class="app-shell">
-    <div id="appHeader"></div>
+<div class="app-shell">
+  <div id="appHeader"></div>
 
-    <main id="mainContent" class="main-content">
-      <div class="top-bar">
-        <a class="icon-btn" href="/index.html" aria-label="Back to home">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m15 18-6-6 6-6"/>
-          </svg>
-        </a>
-        <h1 class="section-title">Review Complaint</h1>
-        <a class="icon-btn" href="/help.html" aria-label="Help">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>
-          </svg>
-        </a>
+  <main id="mainContent" class="main-content">
+
+    <div class="top-bar">
+      <a class="icon-btn" href="/index.html" aria-label="Back to home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </a>
+      <span class="top-bar-title">Review Complaint</span>
+      <div style="width:44px;"></div>
+    </div>
+
+    <!-- Error banner -->
+    <div id="errBanner" class="alert alert-error hidden" role="alert"></div>
+
+    <!-- YOUR WORDS card -->
+    <section class="card">
+      <span class="section-label">Your Words</span>
+      <div class="row-sb" style="margin-bottom:10px;">
+        <span id="langChip" class="chip">Language: –</span>
+        <button id="changeLangBtn" class="inline-link" type="button">Change language</button>
+      </div>
+      <div class="form-group" style="margin-bottom:10px;">
+        <label for="transcriptInput" class="hidden">Your complaint</label>
+        <textarea id="transcriptInput" class="form-control" rows="4" maxlength="3000" placeholder="Speak or type your complaint here…"></textarea>
+      </div>
+      <button id="generateBtn" class="btn btn-navy w-full" type="button">Generate Complaint</button>
+    </section>
+
+    <!-- COMPLAINT DETAILS card (hidden until generated) -->
+    <form id="complaintForm" class="card hidden" novalidate>
+      <span class="section-label">Complaint Details</span>
+
+      <div class="form-group">
+        <label class="form-label" for="category">Category <span class="req-star">*</span></label>
+        <select id="category" class="form-control" required>
+          <option value="Roads">Roads</option>
+          <option value="Water">Water</option>
+          <option value="Electricity">Electricity</option>
+          <option value="Sanitation">Sanitation</option>
+          <option value="Other">Other</option>
+        </select>
       </div>
 
-      <section class="card stack-sm">
-        <div class="row-between">
-          <span class="section-label" style="margin-bottom: 0;">Your Words</span>
-          <div class="row-between" style="gap: 8px;">
-            <span id="langChip" class="chip">Language: -</span>
-            <button id="changeLangBtn" class="inline-link" type="button">Change language</button>
-          </div>
+      <div class="form-group">
+        <label class="form-label" for="department">Department <span class="req-star">*</span></label>
+        <input id="department" class="form-control" type="text" required/>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="location">Location</label>
+        <input id="location" class="form-control" type="text" maxlength="200" placeholder="Street, ward, or landmark"/>
+        <span id="hint-location" class="field-hint hidden">Please add this</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="description">Description (English) <span class="req-star">*</span></label>
+        <textarea id="description" class="form-control" rows="5" maxlength="2000" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Urgency <span class="req-star">*</span></label>
+        <div class="seg-ctrl" role="radiogroup" aria-label="Urgency">
+          <button type="button" class="seg-btn" data-u="low">Low</button>
+          <button type="button" class="seg-btn active" data-u="medium">Medium</button>
+          <button type="button" class="seg-btn" data-u="high">High</button>
         </div>
-        <div class="form-group" style="margin-bottom: 4px;">
-          <label for="transcriptInput" class="hidden">Your complaint transcript</label>
-          <textarea id="transcriptInput" class="form-control" rows="4" maxlength="3000" placeholder="Speak or type your complaint in your chosen language..."></textarea>
-        </div>
-        <button id="generateBtn" class="btn btn-navy" type="button">Generate Complaint</button>
-      </section>
+        <input id="urgency" type="hidden" value="medium"/>
+      </div>
 
-      <div id="errorBanner" class="status-msg hidden" role="alert"></div>
+      <div class="form-group">
+        <label class="form-label" for="citizenName">Citizen Name <span class="req-star">*</span></label>
+        <input id="citizenName" class="form-control" type="text" maxlength="100" required/>
+        <span id="hint-citizenName" class="field-hint hidden">Please add this</span>
+      </div>
 
-      <form id="complaintForm" class="card hidden" novalidate>
-        <span class="section-label">Complaint Details</span>
+      <div class="form-group">
+        <label class="form-label" for="contact">Contact <span class="req-star">*</span></label>
+        <input id="contact" class="form-control" type="text" maxlength="100" placeholder="Phone or email" required/>
+        <span id="hint-contact" class="field-hint hidden">Please add this</span>
+      </div>
 
-        <div class="form-group">
-          <label for="category">Category <span class="req-star">*</span></label>
-          <select id="category" class="form-control" required>
-            <option value="Roads">Roads</option>
-            <option value="Water">Water</option>
-            <option value="Electricity">Electricity</option>
-            <option value="Sanitation">Sanitation</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
+      <button id="submitBtn" class="btn btn-saffron w-full" type="submit" disabled>
+        <span id="submitSpinner" class="btn-spinner hidden" aria-hidden="true"></span>
+        <span id="submitLabel">Submit Complaint</span>
+      </button>
+    </form>
 
-        <div class="form-group">
-          <label for="department">Department <span class="req-star">*</span></label>
-          <input id="department" class="form-control" type="text" required />
-        </div>
+  </main>
+</div>
 
-        <div class="form-group">
-          <label for="location">Location</label>
-          <input id="location" class="form-control" type="text" maxlength="200" placeholder="Street, ward, or landmark" />
-          <span id="hint-location" class="field-hint hidden">Please add this</span>
-        </div>
+<script type="module">
+import {
+  isValidLanguage, getSelectedLanguage, setSelectedLanguage,
+  getLanguageLabel, getLanguageInfo, apiExtract, apiSubmitComplaint
+} from '/js/app.js';
+import { renderChrome, openLanguageSheet, refreshLangLabel } from '/js/layout.js';
 
-        <div class="form-group">
-          <label for="description">Description (English) <span class="req-star">*</span></label>
-          <textarea id="description" class="form-control" rows="5" maxlength="2000" required></textarea>
-        </div>
+// Resolve language
+const params   = new URLSearchParams(location.search);
+const urlLang  = params.get('lang');
+const sessLang = sessionStorage.getItem('complaintLanguage');
+let activeLang = isValidLanguage(urlLang) ? urlLang : (isValidLanguage(sessLang) ? sessLang : getSelectedLanguage());
+if (!activeLang) { location.replace('/index.html?chooseLang=1'); }
+else setSelectedLanguage(activeLang);
 
-        <div class="form-group">
-          <label id="urgencyLabel">Urgency <span class="req-star">*</span></label>
-          <div class="segmented-control" role="radiogroup" aria-labelledby="urgencyLabel">
-            <button type="button" class="seg-btn" data-urgency="low">Low</button>
-            <button type="button" class="seg-btn active" data-urgency="medium">Medium</button>
-            <button type="button" class="seg-btn" data-urgency="high">High</button>
-          </div>
-          <input id="urgency" type="hidden" value="medium" />
-        </div>
+renderChrome({ showBottomNav: false, onLanguageChange: c => { activeLang = c; updateChip(); } });
 
-        <div class="form-group">
-          <label for="citizenName">Citizen Name <span class="req-star">*</span></label>
-          <input id="citizenName" class="form-control" type="text" maxlength="100" required />
-          <span id="hint-citizenName" class="field-hint hidden">Please add this</span>
-        </div>
+const langChip      = document.getElementById('langChip');
+const transcriptInput = document.getElementById('transcriptInput');
+const generateBtn   = document.getElementById('generateBtn');
+const complaintForm = document.getElementById('complaintForm');
+const submitBtn     = document.getElementById('submitBtn');
+const submitSpinner = document.getElementById('submitSpinner');
+const submitLabel   = document.getElementById('submitLabel');
+const errBanner     = document.getElementById('errBanner');
+const urgencyInput  = document.getElementById('urgency');
+const segBtns       = Array.from(document.querySelectorAll('.seg-btn'));
+let lastExtracted   = null;
 
-        <div class="form-group">
-          <label for="contact">Contact <span class="req-star">*</span></label>
-          <input id="contact" class="form-control" type="text" maxlength="100" placeholder="Phone number or email" required />
-          <span id="hint-contact" class="field-hint hidden">Please add this</span>
-        </div>
+function updateChip() {
+  const info = getLanguageInfo(activeLang);
+  langChip.textContent = `Language: ${info ? info.native + ' ' + info.english : activeLang}`;
+  refreshLangLabel(activeLang);
+}
+updateChip();
 
-        <button id="submitBtn" class="btn btn-primary" type="submit" disabled>
-          <span id="submitSpinner" class="btn-spinner hidden" aria-hidden="true"></span>
-          <span id="submitBtnText">Submit Complaint</span>
-        </button>
-      </form>
-    </main>
-  </div>
+document.getElementById('changeLangBtn').addEventListener('click', () => {
+  openLanguageSheet({ onSelect: c => { activeLang = c; setSelectedLanguage(c); updateChip(); } });
+});
 
-  <script type="module">
-    import {
-      isValidLanguage,
-      getSelectedLanguage,
-      setSelectedLanguage,
-      getLanguageLabel,
-      apiExtract,
-      apiSubmitComplaint
-    } from '/js/app.js';
-    import { renderChrome, openLanguageSheet, refreshHeaderLanguageLabel } from '/js/layout.js';
+function setUrgency(val) {
+  const v = ['low','medium','high'].includes(val) ? val : 'medium';
+  urgencyInput.value = v;
+  segBtns.forEach(b => {
+    b.classList.toggle('active', b.dataset.u === v);
+    b.classList.toggle('high', b.dataset.u === v && v === 'high');
+  });
+}
+segBtns.forEach(b => b.addEventListener('click', () => setUrgency(b.dataset.u)));
 
-    const params = new URLSearchParams(window.location.search);
-    const urlLang = params.get('lang');
-    const sessionLang = sessionStorage.getItem('complaintLanguage');
-    let activeLang = isValidLanguage(urlLang)
-      ? urlLang
-      : (isValidLanguage(sessionLang) ? sessionLang : getSelectedLanguage());
+function showErr(msg)  { errBanner.textContent = msg; errBanner.classList.remove('hidden'); }
+function clearErr()    { errBanner.classList.add('hidden'); }
 
-    if (!activeLang) {
-      window.location.replace('/index.html?chooseLang=1');
-    } else {
-      setSelectedLanguage(activeLang);
-    }
+function checkSubmitEnabled() {
+  const ok = ['category','department','description','citizenName','contact']
+    .every(id => document.getElementById(id).value.trim());
+  submitBtn.disabled = !ok;
+}
 
-    const langChip = document.getElementById('langChip');
-    const transcriptInput = document.getElementById('transcriptInput');
-    const generateBtn = document.getElementById('generateBtn');
-    const complaintForm = document.getElementById('complaintForm');
-    const submitBtn = document.getElementById('submitBtn');
-    const submitSpinner = document.getElementById('submitSpinner');
-    const submitBtnText = document.getElementById('submitBtnText');
-    const errorBanner = document.getElementById('errorBanner');
-    const urgencyInput = document.getElementById('urgency');
-    const segButtons = Array.from(document.querySelectorAll('.seg-btn'));
+function markMissing(fields) {
+  ['location','citizenName','contact'].forEach(f => {
+    const el   = document.getElementById(f);
+    const hint = document.getElementById('hint-'+f);
+    const miss = Array.isArray(fields) && fields.includes(f) && !el.value.trim();
+    el.classList.toggle('missing', miss);
+    hint.classList.toggle('hidden', !miss);
+  });
+}
 
-    let lastExtracted = null;
+['category','department','description','citizenName','contact','location'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => {
+    const el   = document.getElementById(id);
+    const hint = document.getElementById('hint-'+id);
+    if (el.value.trim() && hint) { el.classList.remove('missing'); hint.classList.add('hidden'); }
+    checkSubmitEnabled();
+  });
+});
 
-    function updateLangDisplay(code) {
-      activeLang = code;
-      setSelectedLanguage(code);
-      langChip.textContent = `Language: ${getLanguageLabel(code)}`;
-      refreshHeaderLanguageLabel(code);
-    }
+transcriptInput.value = sessionStorage.getItem('complaintTranscript') || '';
 
-    renderChrome({
-      activeNav: 'home',
-      showBottomNav: false,
-      onLanguageChange: updateLangDisplay
-    });
+generateBtn.addEventListener('click', async () => {
+  clearErr();
+  const tr = transcriptInput.value.trim();
+  if (!tr) { showErr('Please enter or record your complaint first.'); return; }
+  generateBtn.disabled = true;
+  generateBtn.textContent = 'Generating…';
+  try {
+    const ex = await apiExtract(tr, activeLang);
+    lastExtracted = ex;
+    document.getElementById('category').value   = ex.category   || 'Other';
+    document.getElementById('department').value  = ex.department  || '';
+    document.getElementById('location').value    = ex.location    || '';
+    document.getElementById('description').value = ex.description || '';
+    setUrgency(ex.urgency);
+    complaintForm.classList.remove('hidden');
+    markMissing(ex.missingFields);
+    checkSubmitEnabled();
+  } catch(err) { showErr(err.message); }
+  finally { generateBtn.disabled = false; generateBtn.textContent = 'Generate Complaint'; }
+});
 
-    if (activeLang) {
-      updateLangDisplay(activeLang);
-    }
-
-    document.getElementById('changeLangBtn').addEventListener('click', () => {
-      openLanguageSheet({ onSelect: updateLangDisplay });
-    });
-
-    function setUrgency(level) {
-      const normalized = ['low', 'medium', 'high'].includes(level) ? level : 'medium';
-      urgencyInput.value = normalized;
-      segButtons.forEach((btn) => {
-        const isSelected = btn.dataset.urgency === normalized;
-        btn.classList.toggle('active', isSelected);
-        btn.classList.toggle('urgency-high', isSelected && normalized === 'high');
-        btn.setAttribute('aria-pressed', String(isSelected));
-      });
-    }
-
-    segButtons.forEach((btn) => {
-      btn.addEventListener('click', () => setUrgency(btn.dataset.urgency));
-    });
-
-    function showError(msg) {
-      errorBanner.textContent = msg;
-      errorBanner.classList.remove('hidden');
-    }
-
-    function clearError() {
-      errorBanner.classList.add('hidden');
-    }
-
-    function updateSubmitEnabled() {
-      const ready =
-        document.getElementById('category').value.trim() &&
-        document.getElementById('department').value.trim() &&
-        document.getElementById('description').value.trim() &&
-        document.getElementById('citizenName').value.trim() &&
-        document.getElementById('contact').value.trim();
-      submitBtn.disabled = !ready;
-    }
-
-    function highlightMissing(missingFields) {
-      ['location', 'citizenName', 'contact'].forEach((field) => {
-        const input = document.getElementById(field);
-        const hint = document.getElementById(`hint-${field}`);
-        const isMissing = Array.isArray(missingFields) && missingFields.includes(field) && !input.value.trim();
-        input.classList.toggle('missing-field', isMissing);
-        hint.classList.toggle('hidden', !isMissing);
-      });
-    }
-
-    transcriptInput.value = sessionStorage.getItem('complaintTranscript') || '';
-
-    ['category', 'department', 'location', 'description', 'citizenName', 'contact'].forEach((id) => {
-      const el = document.getElementById(id);
-      el.addEventListener('input', () => {
-        if (['location', 'citizenName', 'contact'].includes(id) && el.value.trim()) {
-          el.classList.remove('missing-field');
-          document.getElementById(`hint-${id}`).classList.add('hidden');
-        }
-        updateSubmitEnabled();
-      });
-    });
-
-    generateBtn.addEventListener('click', async () => {
-      clearError();
-      const transcript = transcriptInput.value.trim();
-      if (!transcript) {
-        showError('Please enter or record your complaint first.');
-        return;
-      }
-
-      generateBtn.disabled = true;
-      generateBtn.textContent = 'Generating...';
-      try {
-        const extracted = await apiExtract(transcript, activeLang);
-        lastExtracted = extracted;
-
-        document.getElementById('category').value = extracted.category || 'Other';
-        document.getElementById('department').value = extracted.department || '';
-        document.getElementById('location').value = extracted.location || '';
-        document.getElementById('description').value = extracted.description || '';
-        setUrgency(extracted.urgency || 'medium');
-
-        complaintForm.classList.remove('hidden');
-        highlightMissing(extracted.missingFields);
-        updateSubmitEnabled();
-      } catch (err) {
-        showError(err.message);
-      } finally {
-        generateBtn.disabled = false;
-        generateBtn.textContent = 'Generate Complaint';
-      }
-    });
-
-    complaintForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      clearError();
-      submitBtn.disabled = true;
-      submitSpinner.classList.remove('hidden');
-      submitBtnText.textContent = 'Submitting...';
-
-      const payload = {
-        originalTranscript: transcriptInput.value.trim(),
-        category: document.getElementById('category').value,
-        department: document.getElementById('department').value.trim(),
-        location: document.getElementById('location').value.trim(),
-        description: document.getElementById('description').value.trim(),
-        englishSummary: lastExtracted?.englishSummary || '',
-        urgency: urgencyInput.value,
-        missingFields: lastExtracted?.missingFields || [],
-        citizenName: document.getElementById('citizenName').value.trim(),
-        contact: document.getElementById('contact').value.trim(),
-        language: activeLang
-      };
-
-      try {
-        const result = await apiSubmitComplaint(payload);
-        sessionStorage.setItem(
-          'lastSubmission',
-          JSON.stringify({
-            trackingId: result.trackingId,
-            status: 'Received',
-            language: getLanguageLabel(activeLang),
-            languageCode: activeLang,
-            createdAt: new Date().toLocaleString()
-          })
-        );
-        window.location.href = '/success.html';
-      } catch (err) {
-        showError(err.message);
-        submitSpinner.classList.add('hidden');
-        submitBtnText.textContent = 'Submit Complaint';
-        updateSubmitEnabled();
-      }
-    });
-  </script>
+complaintForm.addEventListener('submit', async e => {
+  e.preventDefault(); clearErr();
+  submitBtn.disabled = true;
+  submitSpinner.classList.remove('hidden');
+  submitLabel.textContent = 'Submitting…';
+  const payload = {
+    originalTranscript: transcriptInput.value.trim(),
+    category:    document.getElementById('category').value,
+    department:  document.getElementById('department').value.trim(),
+    location:    document.getElementById('location').value.trim(),
+    description: document.getElementById('description').value.trim(),
+    englishSummary: lastExtracted?.englishSummary || '',
+    urgency:     urgencyInput.value,
+    missingFields: lastExtracted?.missingFields || [],
+    citizenName: document.getElementById('citizenName').value.trim(),
+    contact:     document.getElementById('contact').value.trim(),
+    language:    activeLang
+  };
+  try {
+    const res = await apiSubmitComplaint(payload);
+    sessionStorage.setItem('lastSubmission', JSON.stringify({
+      trackingId: res.trackingId, status: 'Received',
+      language: getLanguageLabel(activeLang),
+      createdAt: new Date().toLocaleString()
+    }));
+    location.href = '/success.html';
+  } catch(err) {
+    showErr(err.message);
+    submitSpinner.classList.add('hidden');
+    submitLabel.textContent = 'Submit Complaint';
+    checkSubmitEnabled();
+  }
+});
+</script>
 </body>
 </html>

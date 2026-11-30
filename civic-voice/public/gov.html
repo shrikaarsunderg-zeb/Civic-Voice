@@ -1,153 +1,144 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Grievance Monitoring (Demo) – Jan Sunwai</title>
-  <link rel="stylesheet" href="/styles.css" />
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Civic Voice Monitoring (Demo)</title>
+  <link rel="stylesheet" href="/styles.css"/>
+  <style>
+    .app-shell.wide-shell .main-content { max-width: 1024px; margin: 0 auto; }
+  </style>
 </head>
 <body>
-  <div class="app-shell wide-shell">
-    <div id="appHeader"></div>
+<div class="app-shell wide-shell">
+  <div id="appHeader"></div>
 
-    <main id="mainContent" class="main-content">
-      <div class="row-between" style="flex-wrap: wrap;">
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <h1 class="page-title" style="font-size: 22px;">Grievance Monitoring (Demo)</h1>
-          <span class="badge badge-demo">Demo</span>
-        </div>
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <span id="refreshMeta" class="chip">Auto-refresh: 10s</span>
-          <a class="btn btn-secondary btn-sm" href="/index.html">Citizen App</a>
-        </div>
+  <main id="mainContent" class="main-content">
+
+    <div class="row-sb" style="flex-wrap:wrap; gap:10px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <h1 style="font-size:22px; font-weight:800; color:var(--navy);">Civic Voice Monitoring (Demo)</h1>
+        <span class="badge badge-grey" style="font-size:12px; padding:4px 10px;">Demo</span>
       </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span id="refreshNote" class="chip" style="font-size:12px;">Auto-refresh: 10s</span>
+        <a class="btn btn-outline btn-sm" href="/index.html">Citizen App</a>
+      </div>
+    </div>
 
-      <section class="stats-grid" aria-label="Complaint summary">
-        <div class="stat-card">
-          <span class="section-label">Received</span>
-          <div id="statReceived" class="stat-value">0</div>
-        </div>
-        <div class="stat-card">
-          <span class="section-label">High Urgency</span>
-          <div id="statHigh" class="stat-value">0</div>
-        </div>
-        <div class="stat-card">
-          <span class="section-label">Total</span>
-          <div id="statTotal" class="stat-value">0</div>
-        </div>
-      </section>
+    <!-- Stats -->
+    <section class="stat-grid" aria-label="Summary statistics">
+      <div class="stat-card">
+        <div id="statReceived" class="stat-value">0</div>
+        <div class="stat-label">Received</div>
+      </div>
+      <div class="stat-card">
+        <div id="statHigh" class="stat-value">0</div>
+        <div class="stat-label">High Urgency</div>
+      </div>
+      <div class="stat-card">
+        <div id="statTotal" class="stat-value">0</div>
+        <div class="stat-label">Total</div>
+      </div>
+    </section>
 
-      <div id="govError" class="status-msg hidden" role="alert"></div>
+    <div id="govError" class="alert alert-error hidden" role="alert"></div>
 
-      <section class="card gov-table-wrap" style="padding: 0;">
+    <!-- Table -->
+    <div class="card" style="padding:0; overflow:hidden;">
+      <div class="gov-table-wrap">
         <table class="gov-table">
           <thead>
             <tr>
-              <th>Reference Number</th>
+              <th>Reference</th>
               <th>Category</th>
               <th>Department</th>
               <th>Location</th>
               <th>Language</th>
               <th>Urgency</th>
               <th>Status</th>
-              <th>Received Time</th>
+              <th>Received</th>
             </tr>
           </thead>
-          <tbody id="govTableBody">
-            <tr>
-              <td colspan="8" class="text-center caption">Loading complaints...</td>
-            </tr>
+          <tbody id="govBody">
+            <tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted);">Loading…</td></tr>
           </tbody>
         </table>
-      </section>
-    </main>
-  </div>
+      </div>
+    </div>
 
-  <script type="module">
-    import { apiListComplaints, getLanguageLabel } from '/js/app.js';
-    import { renderChrome } from '/js/layout.js';
+  </main>
+</div>
 
-    renderChrome({ showBottomNav: false, showHeaderRight: false });
+<script type="module">
+import { apiListComplaints, getLanguageLabel } from '/js/app.js';
+import { renderChrome } from '/js/layout.js';
 
-    const tbody = document.getElementById('govTableBody');
-    const govError = document.getElementById('govError');
-    const refreshMeta = document.getElementById('refreshMeta');
-    const statReceived = document.getElementById('statReceived');
-    const statHigh = document.getElementById('statHigh');
-    const statTotal = document.getElementById('statTotal');
+renderChrome({ showBottomNav: false });
 
-    function createCell(text) {
+const tbody       = document.getElementById('govBody');
+const govError    = document.getElementById('govError');
+const refreshNote = document.getElementById('refreshNote');
+const statReceived= document.getElementById('statReceived');
+const statHigh    = document.getElementById('statHigh');
+const statTotal   = document.getElementById('statTotal');
+
+const URGENCY_BADGE = { low:'badge-green', medium:'badge-orange', high:'badge-red' };
+
+function cell(text) {
+  const td = document.createElement('td');
+  td.textContent = text;   // safe – no innerHTML with raw values
+  return td;
+}
+function badgeCell(text, cls) {
+  const td = document.createElement('td');
+  const b  = document.createElement('span');
+  b.className = `badge ${cls}`;
+  b.textContent = text;
+  td.appendChild(b);
+  return td;
+}
+
+async function load() {
+  try {
+    govError.classList.add('hidden');
+    const list = await apiListComplaints();
+    const items = Array.isArray(list) ? list : [];
+
+    statTotal.textContent    = items.length;
+    statReceived.textContent = items.filter(i=>(i.status||'received')==='received').length;
+    statHigh.textContent     = items.filter(i=>i.urgency==='high').length;
+
+    tbody.textContent = '';
+    if (!items.length) {
+      const tr = document.createElement('tr');
       const td = document.createElement('td');
-      td.textContent = text;
-      return td;
+      td.colSpan = 8; td.style.cssText = 'text-align:center;padding:28px;color:var(--muted);';
+      td.textContent = 'No complaints registered yet.';
+      tr.appendChild(td); tbody.appendChild(tr);
+      return;
     }
+    [...items].reverse().forEach(item => {
+      const tr = document.createElement('tr');
+      tr.appendChild(cell(item.trackingId || '–'));
+      tr.appendChild(cell(item.category   || '–'));
+      tr.appendChild(cell(item.department || '–'));
+      tr.appendChild(cell(item.location   || '–'));
+      tr.appendChild(cell(item.language   ? getLanguageLabel(item.language) : '–'));
+      tr.appendChild(badgeCell(item.urgency||'–', URGENCY_BADGE[item.urgency]||'badge-grey'));
+      tr.appendChild(badgeCell(item.status||'received', 'badge-green'));
+      tr.appendChild(cell(item.createdAt ? new Date(item.createdAt).toLocaleString() : '–'));
+      tbody.appendChild(tr);
+    });
+    refreshNote.textContent = `Updated ${new Date().toLocaleTimeString()} (10s)`;
+  } catch(err) {
+    govError.textContent = err.message || 'Unable to load complaints.';
+    govError.classList.remove('hidden');
+  }
+}
 
-    function createUrgencyCell(urgency) {
-      const td = document.createElement('td');
-      const level = ['low', 'medium', 'high'].includes(urgency) ? urgency : 'medium';
-      const badge = document.createElement('span');
-      badge.className = `badge badge-${level}`;
-      badge.textContent = level;
-      td.appendChild(badge);
-      return td;
-    }
-
-    function createStatusCell(status) {
-      const td = document.createElement('td');
-      const badge = document.createElement('span');
-      badge.className = 'badge badge-received';
-      badge.textContent = status || 'received';
-      td.appendChild(badge);
-      return td;
-    }
-
-    async function loadComplaints() {
-      try {
-        govError.classList.add('hidden');
-        const list = await apiListComplaints();
-        const items = Array.isArray(list) ? list : [];
-
-        statTotal.textContent = String(items.length);
-        statReceived.textContent = String(items.filter((i) => (i.status || 'received') === 'received').length);
-        statHigh.textContent = String(items.filter((i) => i.urgency === 'high').length);
-
-        tbody.textContent = '';
-
-        if (items.length === 0) {
-          const tr = document.createElement('tr');
-          const td = document.createElement('td');
-          td.colSpan = 8;
-          td.className = 'text-center caption';
-          td.textContent = 'No complaints registered yet.';
-          tr.appendChild(td);
-          tbody.appendChild(tr);
-        } else {
-          const sorted = [...items].reverse();
-          sorted.forEach((item) => {
-            const tr = document.createElement('tr');
-            tr.appendChild(createCell(item.trackingId || '-'));
-            tr.appendChild(createCell(item.category || '-'));
-            tr.appendChild(createCell(item.department || '-'));
-            tr.appendChild(createCell(item.location || '-'));
-            tr.appendChild(createCell(item.language ? getLanguageLabel(item.language) : '-'));
-            tr.appendChild(createUrgencyCell(item.urgency));
-            tr.appendChild(createStatusCell(item.status));
-            tr.appendChild(
-              createCell(item.createdAt ? new Date(item.createdAt).toLocaleString() : '-')
-            );
-            tbody.appendChild(tr);
-          });
-        }
-
-        refreshMeta.textContent = `Updated ${new Date().toLocaleTimeString()} (10s)`;
-      } catch (err) {
-        govError.textContent = err.message || 'Unable to load complaints.';
-        govError.classList.remove('hidden');
-      }
-    }
-
-    loadComplaints();
-    setInterval(loadComplaints, 10000);
-  </script>
+load();
+setInterval(load, 10000);
+</script>
 </body>
 </html>

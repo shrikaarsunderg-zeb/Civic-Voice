@@ -1,236 +1,232 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Recording – Jan Sunwai</title>
-  <link rel="stylesheet" href="/styles.css" />
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Recording – Civic Voice</title>
+  <link rel="stylesheet" href="/styles.css"/>
 </head>
 <body>
-  <div class="app-shell">
-    <div id="appHeader"></div>
+<div class="app-shell">
+  <div id="appHeader"></div>
 
-    <main id="mainContent" class="main-content">
-      <div class="top-bar">
-        <a class="icon-btn" href="/index.html" aria-label="Back to home">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m15 18-6-6 6-6"/>
-          </svg>
-        </a>
-        <h1 class="section-title">Recording</h1>
-        <a class="icon-btn" href="/help.html" aria-label="Help">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>
-          </svg>
-        </a>
-      </div>
+  <main id="mainContent" class="main-content">
 
-      <div class="text-center">
-        <span class="chip">
-          <span id="speakingLabel">Speaking in: -</span>
-          <a class="inline-link" href="/index.html?chooseLang=1">Change</a>
-        </span>
-      </div>
+    <!-- Top bar -->
+    <div class="top-bar">
+      <a class="icon-btn" href="/index.html" aria-label="Back to home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </a>
+      <span class="top-bar-title">Recording</span>
+      <a class="icon-btn" href="/help.html" aria-label="Help">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+      </a>
+    </div>
 
-      <section id="odiaNotice" class="card stack-md hidden">
-        <p class="status-msg info">Voice input is not available for Odia yet. Please type your complaint.</p>
-        <a id="odiaTypeLink" class="btn btn-primary" href="/review.html">Type Your Complaint</a>
-      </section>
+    <!-- Language chip -->
+    <div class="tc">
+      <span class="chip" id="langChip">Speaking in: –
+        <a id="changeLangLink" class="inline-link" style="margin-left:4px;">Change</a>
+      </span>
+    </div>
 
-      <section id="errorNotice" class="card stack-md hidden">
-        <p id="errorText" class="status-msg"></p>
-        <a id="errTypeLink" class="btn btn-primary" href="/review.html">Type Your Complaint</a>
-      </section>
+    <!-- Odia notice -->
+    <div id="odiaNotice" class="card hidden stack-sm">
+      <div class="alert alert-info">Voice input is not available for Odia yet. Please type your complaint.</div>
+      <a id="odiaTypeLink" class="btn btn-saffron" href="/review.html">Type Your Complaint</a>
+    </div>
 
-      <section id="recordingCard" class="card record-stage recording">
-        <div id="pulseWrapper" class="pulse-wrapper">
-          <div class="pulse-ring"></div>
-          <div class="pulse-ring"></div>
-          <div id="micCircle" class="record-circle">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-              <line x1="12" y1="19" x2="12" y2="22"/>
-            </svg>
+    <!-- Error notice -->
+    <div id="errorNotice" class="card hidden stack-sm">
+      <div id="errorText" class="alert alert-error"></div>
+      <a id="errTypeLink" class="btn btn-outline" href="/review.html">Type Your Complaint</a>
+    </div>
+
+    <!-- Recording card -->
+    <div id="recordingCard" class="card">
+      <div class="record-stage">
+
+        <!-- Rings + mic circle + side waveforms -->
+        <div style="position:relative; width:280px; height:180px; display:flex; align-items:center; justify-content:center;">
+          <!-- Left waveform -->
+          <div class="waveform-col left" id="waveLeft" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
           </div>
-          <div id="processingSpinner" class="spinner hidden" aria-hidden="true"></div>
+          <!-- Rings -->
+          <div class="ring-wrapper recording" id="ringWrapper">
+            <div class="ring ring-1"></div>
+            <div class="ring ring-2"></div>
+            <div class="mic-circle" id="micCircle">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="22"/>
+              </svg>
+            </div>
+            <!-- Processing spinner (hidden until needed) -->
+            <div id="procSpinner" class="spinner-saffron hidden" aria-hidden="true"></div>
+          </div>
+          <!-- Right waveform -->
+          <div class="waveform-col right" id="waveRight" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
         </div>
 
-        <div id="waveform" class="waveform" aria-hidden="true"></div>
-
+        <!-- Status text -->
         <div>
-          <h2 id="listenHeading" class="section-title">Listening...</h2>
-          <p id="listenSub" class="caption">Please speak clearly about your complaint</p>
+          <h2 id="statusHeading" style="font-size:18px; font-weight:800; color:var(--navy);">Listening...</h2>
+          <p id="statusSub" class="caption" style="color:var(--muted);">Please speak clearly about your complaint</p>
         </div>
 
-        <div class="timer-pill">
-          <span id="recDot" class="rec-dot" aria-hidden="true"></span>
-          <span id="timer">00:00:00</span>
+        <!-- Timer -->
+        <div class="timer-pill" role="timer" aria-live="off">
+          <span class="rec-dot" id="recDot" aria-hidden="true"></span>
+          <span id="timerEl">00:00:00</span>
         </div>
 
-        <button id="stopBtn" class="btn btn-secondary" type="button">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="#E07A2F" aria-hidden="true">
-            <rect width="14" height="14" x="1" y="1" rx="2"/>
-          </svg>
-          <span>Stop</span>
-        </button>
-      </section>
+      </div>
+    </div>
 
-      <section class="card">
-        <span class="section-label">Live Transcript</span>
-        <p id="liveTranscriptText" class="caption">Your words will appear here</p>
-      </section>
-    </main>
-  </div>
+    <!-- Transcript card -->
+    <div class="transcript-card">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:2px; color:var(--muted)"><path d="M2 12h3M22 12h-3M12 2v3M12 22v-3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1l2.1-2.1M17 7l2.1-2.1"/></svg>
+      <p id="transcriptText" class="transcript-text placeholder">Your words will appear here</p>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px; color:var(--muted)"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+    </div>
 
-  <script type="module">
-    import { isValidLanguage, setSelectedLanguage, getLanguageLabel } from '/js/app.js';
-    import { renderChrome } from '/js/layout.js';
-    import { startRecording, stopRecording } from '/js/recorder.js';
+    <!-- Stop button -->
+    <button id="stopBtn" class="btn btn-outline-saffron" type="button">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="var(--saffron)" aria-hidden="true"><rect width="14" height="14" x="1" y="1" rx="2"/></svg>
+      Stop
+    </button>
 
-    const params = new URLSearchParams(window.location.search);
-    const urlLang = params.get('lang');
-    const sessionLang = sessionStorage.getItem('complaintLanguage');
-    const chosenLang = isValidLanguage(urlLang) ? urlLang : (isValidLanguage(sessionLang) ? sessionLang : null);
+  </main>
+</div>
 
-    if (!chosenLang) {
-      window.location.replace('/index.html?chooseLang=1');
-    } else {
-      setSelectedLanguage(chosenLang);
-    }
+<script type="module">
+import { isValidLanguage, setSelectedLanguage, getLanguageLabel, getLanguageInfo } from '/js/app.js';
+import { renderChrome, openLanguageSheet } from '/js/layout.js';
+import { startRecording, stopRecording } from '/js/recorder.js';
 
-    renderChrome({
-      activeNav: 'home',
-      showBottomNav: false,
-      onLanguageChange: (newCode) => {
-        window.location.href = `/record.html?lang=${encodeURIComponent(newCode)}`;
-      }
+// Resolve chosen language
+const params    = new URLSearchParams(location.search);
+const urlLang   = params.get('lang');
+const sessLang  = sessionStorage.getItem('complaintLanguage');
+const chosenLang = isValidLanguage(urlLang) ? urlLang : (isValidLanguage(sessLang) ? sessLang : null);
+
+if (!chosenLang) { location.replace('/index.html?chooseLang=1'); }
+else { setSelectedLanguage(chosenLang); }
+
+renderChrome({ showBottomNav: false, onLanguageChange: c => location.href = `/record.html?lang=${encodeURIComponent(c)}` });
+
+// DOM refs
+const langChip      = document.getElementById('langChip');
+const odiaNotice    = document.getElementById('odiaNotice');
+const odiaTypeLink  = document.getElementById('odiaTypeLink');
+const errorNotice   = document.getElementById('errorNotice');
+const errorText     = document.getElementById('errorText');
+const errTypeLink   = document.getElementById('errTypeLink');
+const recordingCard = document.getElementById('recordingCard');
+const ringWrapper   = document.getElementById('ringWrapper');
+const micCircle     = document.getElementById('micCircle');
+const procSpinner   = document.getElementById('procSpinner');
+const statusHeading = document.getElementById('statusHeading');
+const statusSub     = document.getElementById('statusSub');
+const recDot        = document.getElementById('recDot');
+const timerEl       = document.getElementById('timerEl');
+const stopBtn       = document.getElementById('stopBtn');
+const transcriptText= document.getElementById('transcriptText');
+const waveLeft      = document.getElementById('waveLeft');
+const waveRight     = document.getElementById('waveRight');
+const leftBars      = Array.from(waveLeft.children);
+const rightBars     = Array.from(waveRight.children);
+
+// Language chip
+if (chosenLang) {
+  const info = getLanguageInfo(chosenLang);
+  langChip.firstChild.textContent = `Speaking in: ${info ? info.native + ' ' + info.english : chosenLang}  `;
+  const reviewBase = `/review.html?lang=${encodeURIComponent(chosenLang)}`;
+  odiaTypeLink.href = reviewBase;
+  errTypeLink.href  = reviewBase;
+}
+
+document.getElementById('changeLangLink').addEventListener('click', e => {
+  e.preventDefault();
+  openLanguageSheet({ onSelect: c => location.href = `/record.html?lang=${encodeURIComponent(c)}` });
+});
+
+// Timer
+let secs = 0, timerHandle = null;
+function fmt(s) {
+  return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,'0')).join(':');
+}
+
+// Audio visuals
+function updateWave(level, freqData) {
+  leftBars.forEach((b,i)  => { const h = Math.max(5, Math.round(5 + (freqData[i] ?? 0)/255*36)); b.style.height = h+'px'; });
+  rightBars.forEach((b,i) => { const h = Math.max(5, Math.round(5 + (freqData[i+2] ?? 0)/255*36)); b.style.height = h+'px'; });
+}
+function resetWave() {
+  [...leftBars,...rightBars].forEach(b => b.style.height = '8px');
+}
+
+function showError(msg) {
+  clearInterval(timerHandle);
+  resetWave();
+  recordingCard.classList.add('hidden');
+  errorText.textContent = msg;
+  errorNotice.classList.remove('hidden');
+}
+
+async function begin() {
+  if (!chosenLang) return;
+  if (chosenLang === 'or-IN') {
+    recordingCard.classList.add('hidden');
+    odiaNotice.classList.remove('hidden');
+    return;
+  }
+  try {
+    await startRecording(updateWave);
+    secs = 0; timerEl.textContent = '00:00:00';
+    timerHandle = setInterval(() => { secs++; timerEl.textContent = fmt(secs); }, 1000);
+  } catch {
+    showError('Microphone access was denied or is unavailable. Please type your complaint instead.');
+  }
+}
+
+stopBtn.addEventListener('click', async () => {
+  stopBtn.disabled = true;
+  clearInterval(timerHandle);
+  ringWrapper.classList.remove('recording');
+  resetWave();
+  micCircle.classList.add('hidden');
+  procSpinner.classList.remove('hidden');
+  recDot.classList.add('hidden');
+  statusHeading.textContent = 'Processing your complaint...';
+  statusSub.textContent = 'Converting speech to text';
+
+  try {
+    const { blob, mimeType } = await stopRecording();
+    const res = await fetch(`/api/transcribe?language=${encodeURIComponent(chosenLang)}`, {
+      method: 'POST', headers: { 'Content-Type': mimeType }, body: blob
     });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Transcription failed');
 
-    const speakingLabel = document.getElementById('speakingLabel');
-    const odiaNotice = document.getElementById('odiaNotice');
-    const odiaTypeLink = document.getElementById('odiaTypeLink');
-    const errorNotice = document.getElementById('errorNotice');
-    const errorText = document.getElementById('errorText');
-    const errTypeLink = document.getElementById('errTypeLink');
-    const recordingCard = document.getElementById('recordingCard');
-    const pulseWrapper = document.getElementById('pulseWrapper');
-    const micCircle = document.getElementById('micCircle');
-    const processingSpinner = document.getElementById('processingSpinner');
-    const waveform = document.getElementById('waveform');
-    const listenHeading = document.getElementById('listenHeading');
-    const listenSub = document.getElementById('listenSub');
-    const recDot = document.getElementById('recDot');
-    const timerEl = document.getElementById('timer');
-    const stopBtn = document.getElementById('stopBtn');
-    const liveText = document.getElementById('liveTranscriptText');
+    transcriptText.textContent = data.transcript;
+    transcriptText.classList.remove('placeholder');
 
-    for (let i = 0; i < 24; i += 1) {
-      waveform.appendChild(document.createElement('span'));
-    }
-    const waveBars = Array.from(waveform.children);
+    sessionStorage.setItem('complaintTranscript', data.transcript);
+    sessionStorage.setItem('complaintLanguage', chosenLang);
+    sessionStorage.removeItem('complaintExtract');
 
-    if (chosenLang) {
-      speakingLabel.textContent = `Speaking in: ${getLanguageLabel(chosenLang)}`;
-      odiaTypeLink.href = `/review.html?lang=${encodeURIComponent(chosenLang)}`;
-      errTypeLink.href = `/review.html?lang=${encodeURIComponent(chosenLang)}`;
-    }
+    setTimeout(() => { location.href = `/review.html?lang=${encodeURIComponent(chosenLang)}`; }, 500);
+  } catch(err) {
+    showError(err.message || 'Could not process audio. Please try again or type your complaint.');
+  }
+});
 
-    let timerHandle = null;
-    let seconds = 0;
-
-    function formatTime(sec) {
-      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
-      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
-      const s = String(sec % 60).padStart(2, '0');
-      return `${h}:${m}:${s}`;
-    }
-
-    function resetWaveform() {
-      pulseWrapper.style.setProperty('--audio-scale', '1');
-      waveBars.forEach((bar) => {
-        bar.style.height = '6px';
-      });
-    }
-
-    function updateAudioVisuals(level, freqData) {
-      const scale = 1 + level * 0.14;
-      pulseWrapper.style.setProperty('--audio-scale', scale.toFixed(3));
-      waveBars.forEach((bar, idx) => {
-        const bin = freqData[idx % freqData.length] || 0;
-        const h = Math.max(6, Math.round(6 + (bin / 255) * 28));
-        bar.style.height = `${h}px`;
-      });
-    }
-
-    function showError(msg) {
-      clearInterval(timerHandle);
-      resetWaveform();
-      recordingCard.classList.add('hidden');
-      errorText.textContent = msg;
-      errorNotice.classList.remove('hidden');
-    }
-
-    async function begin() {
-      if (!chosenLang) return;
-      if (chosenLang === 'or-IN') {
-        recordingCard.classList.add('hidden');
-        odiaNotice.classList.remove('hidden');
-        return;
-      }
-
-      try {
-        await startRecording(updateAudioVisuals);
-        seconds = 0;
-        timerEl.textContent = '00:00:00';
-        timerHandle = setInterval(() => {
-          seconds += 1;
-          timerEl.textContent = formatTime(seconds);
-        }, 1000);
-      } catch {
-        showError('Microphone access was denied or is unavailable. Please type your complaint instead.');
-      }
-    }
-
-    stopBtn.addEventListener('click', async () => {
-      stopBtn.disabled = true;
-      clearInterval(timerHandle);
-      recordingCard.classList.remove('recording');
-      resetWaveform();
-      recDot.classList.add('hidden');
-      micCircle.classList.add('hidden');
-      processingSpinner.classList.remove('hidden');
-      listenHeading.textContent = 'Processing your complaint...';
-      listenSub.textContent = 'Converting speech to text';
-
-      try {
-        const { blob, mimeType } = await stopRecording();
-        const res = await fetch(`/api/transcribe?language=${encodeURIComponent(chosenLang)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': mimeType },
-          body: blob
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error || 'Transcription failed');
-        }
-
-        liveText.classList.remove('caption');
-        liveText.textContent = data.transcript;
-
-        sessionStorage.setItem('complaintTranscript', data.transcript);
-        sessionStorage.setItem('complaintLanguage', chosenLang);
-        sessionStorage.removeItem('complaintExtract');
-
-        setTimeout(() => {
-          window.location.href = `/review.html?lang=${encodeURIComponent(chosenLang)}`;
-        }, 500);
-      } catch (err) {
-        showError(err.message || 'Could not process audio. Please type your complaint instead.');
-      }
-    });
-
-    begin();
-  </script>
+begin();
+</script>
 </body>
 </html>

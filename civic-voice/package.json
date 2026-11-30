@@ -1,7 +1,7 @@
 {
   "name": "civic-voice",
   "version": "1.0.0",
-  "description": "Voice Complaint Register (Jan Sunwai) - Hackathon Demo",
+  "description": "Civic Voice - Voice Complaint Register",
   "type": "module",
   "main": "server/index.js",
   "scripts": {

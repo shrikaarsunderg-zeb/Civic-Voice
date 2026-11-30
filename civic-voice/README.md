@@ -1,6 +1,6 @@
-# Voice Complaint Register (Jan Sunwai)
+# Civic Voice – Voice Complaint Register
 
-A hackathon demo web app where citizens speak a complaint in an Indian language, the app transcribes it, converts it into a formal English complaint, and submits it to a demo government portal.
+A mobile-first voice complaint app where citizens speak a complaint in an Indian language, the app transcribes it, converts it into a formal English complaint, and submits it to a demo monitoring portal.
 
 ## Setup
 

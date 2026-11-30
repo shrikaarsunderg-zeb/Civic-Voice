@@ -1,3 +1,5 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -92,5 +94,37 @@ test('Whisper request body always contains a language field', async () => {
     } else {
       process.env.GROQ_API_KEY = originalKey;
     }
+  }
+});
+
+test('POST /api/complaints returns VC-2026-NNNNNN trackingId', async () => {
+  const dataPath = path.resolve('server/data/complaints.json');
+  const backup = await fs.readFile(dataPath, 'utf8');
+  const srv = await startTestServer();
+  try {
+    const res = await fetch(`${BASE_URL}/api/complaints`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        originalTranscript: 'Street light is not working',
+        category: 'Electricity',
+        department: 'Electricity Board',
+        location: 'MG Road',
+        description: 'The street light on MG Road is not functioning.',
+        englishSummary: 'Street light outage on MG Road.',
+        urgency: 'medium',
+        missingFields: [],
+        citizenName: 'Ravi',
+        contact: '9876543210',
+        language: 'en-IN'
+      })
+    });
+    assert.equal(res.status, 201);
+    const data = await res.json();
+    assert.match(data.trackingId, /^VC-2026-\d{6}$/);
+    assert.equal(data.status, 'received');
+  } finally {
+    srv.kill();
+    await fs.writeFile(dataPath, backup, 'utf8');
   }
 });

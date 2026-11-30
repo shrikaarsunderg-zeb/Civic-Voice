@@ -20,7 +20,7 @@ POST /api/extract
 
 POST /api/complaints
   Body: the extract fields plus "citizenName", "contact", "language".
-  Response 201: { "trackingId": "CMP-2026-000012", "status": "received" }
+  Response 201: { "trackingId": "VC-2026-000012", "status": "received" }
 
 GET /api/complaints           → array of all complaints
 GET /api/complaints/:id       → one complaint, or 404 with { "error": "Complaint not found" }

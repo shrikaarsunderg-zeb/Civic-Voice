@@ -1,110 +1,109 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Track Your Complaint – Jan Sunwai</title>
-  <link rel="stylesheet" href="/styles.css" />
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Track Complaint – Civic Voice</title>
+  <link rel="stylesheet" href="/styles.css"/>
 </head>
 <body>
-  <div class="app-shell has-bottom-nav">
-    <div id="appHeader"></div>
+<div class="app-shell has-bottom-nav">
+  <div id="appHeader"></div>
 
-    <main id="mainContent" class="main-content">
-      <h1 class="page-title">Track Your Complaint</h1>
+  <main id="mainContent" class="main-content">
 
-      <form id="trackForm" class="card">
-        <div class="form-group">
-          <label for="refInput">Reference Number</label>
-          <input id="refInput" class="form-control" type="text" placeholder="CMP-2026-000000" required />
-        </div>
-        <button class="btn btn-primary" type="submit">Check Status</button>
-      </form>
+    <h1 style="font-size:var(--font-title); font-weight:800; color:var(--navy);">Track Your Complaint</h1>
 
-      <section id="trackNotFound" class="card text-center hidden" role="status">
-        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#5B6478" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-bottom: 8px;">
-          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/>
-        </svg>
-        <h2 class="section-title">Complaint not found</h2>
-        <p class="caption">Please check the reference number and try again.</p>
-      </section>
+    <form id="trackForm" class="card">
+      <div class="form-group">
+        <label class="form-label" for="refInput">Reference Number</label>
+        <input id="refInput" class="form-control" type="text" placeholder="VC-2026-000000" required/>
+      </div>
+      <button class="btn btn-navy" type="submit">Check Status</button>
+    </form>
 
-      <section id="trackResult" class="card hidden">
-        <div class="row-between" style="margin-bottom: 10px;">
-          <strong id="resId" class="ref-id">-</strong>
-          <span id="resStatus" class="badge badge-received">Received</span>
-        </div>
-        <table class="details-table">
-          <tbody>
-            <tr>
-              <th>Category</th>
-              <td id="resCategory">-</td>
-            </tr>
-            <tr>
-              <th>Department</th>
-              <td id="resDepartment">-</td>
-            </tr>
-            <tr>
-              <th>Location</th>
-              <td id="resLocation">-</td>
-            </tr>
-            <tr>
-              <th>Received</th>
-              <td id="resTime">-</td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
+    <!-- Loading -->
+    <div id="trackLoading" class="card tc hidden" aria-live="polite">
+      <div class="spinner-saffron" style="margin:0 auto 10px;" aria-hidden="true"></div>
+      <p class="caption" style="color:var(--muted);">Looking up your complaint…</p>
+    </div>
 
-      <div id="appFooter"></div>
-    </main>
+    <!-- Not found -->
+    <div id="trackNotFound" class="card not-found-card hidden" role="status">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin:0 auto 4px;"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6M11 8v6"/></svg>
+      <h3>Complaint Not Found</h3>
+      <p class="caption" style="color:var(--muted);">Check the reference number and try again. Use the format VC-2026-000000.</p>
+    </div>
 
-    <div id="appBottomNav"></div>
-  </div>
+    <!-- Result -->
+    <section id="trackResult" class="card hidden">
+      <div class="row-sb" style="margin-bottom:12px;">
+        <strong id="resId" style="font-size:16px; font-weight:900; color:var(--navy);">–</strong>
+        <span id="resStatus" class="badge badge-green">Received</span>
+      </div>
+      <table class="detail-table">
+        <tbody>
+          <tr><th>Category</th><td id="resCategory">–</td></tr>
+          <tr><th>Department</th><td id="resDept">–</td></tr>
+          <tr><th>Location</th><td id="resLocation">–</td></tr>
+          <tr><th>Language</th><td id="resLang">–</td></tr>
+          <tr><th>Received</th><td id="resTime">–</td></tr>
+        </tbody>
+      </table>
+    </section>
 
-  <script type="module">
-    import { apiGetComplaint } from '/js/app.js';
-    import { renderChrome } from '/js/layout.js';
+    <div id="appFooter"></div>
+  </main>
 
-    renderChrome({ activeNav: 'track' });
+  <div id="appBottomNav"></div>
+</div>
 
-    const trackForm = document.getElementById('trackForm');
-    const refInput = document.getElementById('refInput');
-    const trackNotFound = document.getElementById('trackNotFound');
-    const trackResult = document.getElementById('trackResult');
+<script type="module">
+import { apiGetComplaint, getLanguageLabel } from '/js/app.js';
+import { renderChrome } from '/js/layout.js';
 
-    try {
-      const last = JSON.parse(sessionStorage.getItem('lastSubmission') || 'null');
-      if (last?.trackingId) {
-        refInput.value = last.trackingId;
-      }
-    } catch {
-      // ignore
-    }
+renderChrome({ activeNav: 'track' });
 
-    trackForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      trackNotFound.classList.add('hidden');
-      trackResult.classList.add('hidden');
+const form       = document.getElementById('trackForm');
+const refInput   = document.getElementById('refInput');
+const loading    = document.getElementById('trackLoading');
+const notFound   = document.getElementById('trackNotFound');
+const result     = document.getElementById('trackResult');
 
-      const id = refInput.value.trim();
-      if (!id) return;
+// Pre-fill from last submission
+try {
+  const last = JSON.parse(sessionStorage.getItem('lastSubmission') || 'null');
+  if (last?.trackingId) refInput.value = last.trackingId;
+} catch {}
 
-      try {
-        const data = await apiGetComplaint(id);
-        document.getElementById('resId').textContent = data.trackingId || '-';
-        document.getElementById('resStatus').textContent = data.status ? data.status : 'received';
-        document.getElementById('resCategory').textContent = data.category || '-';
-        document.getElementById('resDepartment').textContent = data.department || '-';
-        document.getElementById('resLocation').textContent = data.location || 'Not specified';
-        document.getElementById('resTime').textContent = data.createdAt
-          ? new Date(data.createdAt).toLocaleString()
-          : '-';
-        trackResult.classList.remove('hidden');
-      } catch {
-        trackNotFound.classList.remove('hidden');
-      }
-    });
-  </script>
+function hideAll() {
+  loading.classList.add('hidden');
+  notFound.classList.add('hidden');
+  result.classList.add('hidden');
+}
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = refInput.value.trim();
+  if (!id) return;
+  hideAll();
+  loading.classList.remove('hidden');
+  try {
+    const data = await apiGetComplaint(id);
+    hideAll();
+    document.getElementById('resId').textContent       = data.trackingId || '–';
+    document.getElementById('resStatus').textContent   = data.status     || 'received';
+    document.getElementById('resCategory').textContent = data.category   || '–';
+    document.getElementById('resDept').textContent     = data.department || '–';
+    document.getElementById('resLocation').textContent = data.location   || 'Not specified';
+    document.getElementById('resLang').textContent     = data.language ? getLanguageLabel(data.language) : '–';
+    document.getElementById('resTime').textContent     = data.createdAt ? new Date(data.createdAt).toLocaleString() : '–';
+    result.classList.remove('hidden');
+  } catch {
+    hideAll();
+    notFound.classList.remove('hidden');
+  }
+});
+</script>
 </body>
 </html>
