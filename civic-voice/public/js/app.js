@@ -36,7 +36,9 @@ export function getLanguageInfo(code) {
 
 export function getLanguageLabel(code) {
   const info = getLanguageInfo(code);
-  return info ? info.english : 'Language';
+  if (!info) return 'Language';
+  // Avoid "English English" when native and english names are the same
+  return info.native === info.english ? info.english : `${info.native} ${info.english}`;
 }
 
 export async function apiExtract(transcript, language) {
